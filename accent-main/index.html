@@ -267,7 +267,6 @@
 [data-theme="dark"] .modal,
 [data-theme="dark"] .login-modal,
 [data-theme="dark"] .mob-nav-panel,
-[data-theme="dark"] .profile-panel,
 [data-theme="dark"] .wa-popup { background:var(--surface); }
 [data-theme="dark"] .rules-modal { background:var(--surface); }
 [data-theme="dark"] .rules-modal-head { background:var(--surface); border-color:#333; }
@@ -287,7 +286,6 @@
 [data-theme="dark"] .pay-step-num { background:var(--ash-faint); color:var(--ash); }
 [data-theme="dark"] .pay-step.active .pay-step-num { background:var(--bronze); color:#fff; }
 [data-theme="dark"] .status-overlay { background:rgba(0,0,0,0.85); }
-[data-theme="dark"] .profile-sidebar { background:var(--surface); border-right-color:#222; }
 [data-theme="dark"] .bh-entry { background:#1A1A1A; border-color:#2A2A2A; }
 [data-theme="dark"] .bh-apt-name { color:var(--charcoal); }
 
@@ -515,55 +513,12 @@ input,textarea,select { font-family:var(--font-body); }
 .mobile-menu-nav a:last-child { border-bottom:none; }
 .mobile-menu-nav a:hover { color:var(--bronze); background:rgba(156,110,166,0.05); }
 
-/* ── Auth section ─ */
-.mobile-menu-auth {
-  padding:16px 20px 28px;
-  border-top:1px solid var(--ash-faint);
-  display:flex; flex-direction:column; gap:10px;
-  flex-shrink:0;
-}
-.mobile-auth-signin {
-  background:none; border:1.5px solid var(--charcoal);
-  color:var(--charcoal); padding:12px 16px;
-  border-radius:var(--radius); font-family:var(--font-body);
-  font-size:0.8rem; font-weight:600; cursor:pointer; width:100%;
-  letter-spacing:0.06em; text-transform:uppercase;
-  transition:all var(--transition);
-  display:flex; align-items:center; justify-content:center; gap:8px;
-}
-.mobile-auth-signin:hover { background:var(--ash-faint); }
-.mobile-auth-signup {
-  background:var(--bronze); border:none;
-  color:#fff; padding:12px 16px;
-  border-radius:var(--radius); font-family:var(--font-body);
-  font-size:0.8rem; font-weight:600; cursor:pointer; width:100%;
-  letter-spacing:0.06em; text-transform:uppercase;
-  transition:background var(--transition);
-}
-.mobile-auth-signup:hover { background:var(--bronze-lt); }
-.mobile-auth-account {
-  background:var(--ash-faint); border:none;
-  color:var(--charcoal); padding:12px 16px;
-  border-radius:var(--radius); font-family:var(--font-body);
-  font-size:0.8rem; font-weight:600; cursor:pointer; width:100%;
-  letter-spacing:0.06em; text-transform:uppercase;
-  transition:background var(--transition);
-  display:flex; align-items:center; justify-content:center; gap:8px;
-}
-.mobile-auth-account:hover { background:var(--ash-faint); filter:brightness(0.93); }
-.mobile-menu-user-name {
-  font-size:0.68rem; color:var(--ash-lt); text-align:center; letter-spacing:0.06em;
-}
-
 /* ── Dark mode overrides ─ */
 [data-theme="dark"] .mobile-menu-inner { background:#141414; border-left-color:#222; }
 [data-theme="dark"] .mobile-menu-head  { border-bottom-color:#222; }
 [data-theme="dark"] .mobile-menu-nav a { border-bottom-color:#222; }
-[data-theme="dark"] .mobile-menu-auth  { border-top-color:#222; }
-[data-theme="dark"] .mobile-auth-signin { border-color:rgba(240,237,232,0.25); }
 
 /* Hamburger lang switcher section */
-.mobile-menu-head + .mobile-menu-auth { border-top:none; }
 .hamburger-lang-section {
   margin-top:auto; position:relative;
   padding:14px 20px;
@@ -1824,27 +1779,6 @@ footer { background:#2b2b2b; padding:72px 0 36px; border-top:1px solid rgba(255,
 .btn-step-next:hover { background: var(--bronze-lt); }
 .btn-step-next:disabled { background: var(--ash-faint); color: var(--ash-lt); cursor: not-allowed; }
 
-/* Optional account creation */
-.account-create-section {
-  background: var(--ash-faint); border-radius: var(--radius-lg);
-  padding: 24px; margin-top: 20px;
-}
-.account-create-title {
-  font-family: var(--font-display); font-size: 1.2rem;
-  color: var(--charcoal); margin-bottom: 6px; font-weight: 400;
-}
-.account-create-sub {
-  font-size: 0.82rem; color: var(--ash-lt); margin-bottom: 18px; line-height: 1.6;
-}
-.account-toggle {
-  display: flex; align-items: center; gap: 10px;
-  margin-bottom: 16px; cursor: pointer;
-}
-.account-toggle input { width: 18px; height: 18px; cursor: pointer; accent-color: var(--charcoal); }
-.account-toggle label { font-size: 0.875rem; color: var(--ash); cursor: pointer; font-weight: 500; }
-.account-fields { display: none; }
-.account-fields.show { display: block; }
-
 /* ID viewer in admin */
 .id-thumb {
   width: 60px; height: 40px; object-fit: cover;
@@ -1880,137 +1814,13 @@ footer { background:#2b2b2b; padding:72px 0 36px; border-top:1px solid rgba(255,
    GUEST AUTH & PROFILE PORTAL
    ============================================================ */
 
-/* Auth Modal */
-.auth-overlay {
-  display:none; position:fixed; inset:0; z-index:4500;
-  background:rgba(0,0,0,0.6); align-items:center; justify-content:center;
-  padding:24px; backdrop-filter:blur(4px);
+/* Phase 1 accounts-removal: hide auth UI surfaces without deleting from
+   DOM, so orphaned getElementById() callers keep returning a real element
+   instead of null. Full removal deferred to Phase 3. */
+#authOverlay, #emailVerifyOverlay, #profileSidebar, #profileBackdrop {
+  display: none !important;
 }
-.auth-overlay.open { display:flex; animation:overlayFadeIn 0.3s ease forwards; }
-.auth-modal {
-  background:var(--white); border-radius:var(--radius-lg);
-  width:100%; max-width:420px;
-  box-shadow:var(--shadow-lg);
-  animation:modalSlideUp 0.38s cubic-bezier(0.4,0,0.2,1) forwards;
-  overflow:hidden;
-}
-.auth-head {
-  background:var(--charcoal); padding:24px 28px;
-  display:flex; align-items:center; justify-content:space-between;
-}
-.auth-head h3 { color:var(--white); font-family:var(--font-display); font-size:1.3rem; font-weight:400; }
-.auth-close { background:none; border:none; color:rgba(255,255,255,0.5); font-size:1.2rem; cursor:pointer; transition:color var(--transition); }
-.auth-close:hover { color:var(--white); }
-.auth-tabs { display:flex; border-bottom:1px solid var(--ash-faint); }
-.auth-tab {
-  flex:1; padding:14px; text-align:center;
-  font-size:0.78rem; font-weight:600; letter-spacing:0.06em;
-  text-transform:uppercase; cursor:pointer; color:var(--ash-lt);
-  border-bottom:2px solid transparent; transition:all var(--transition);
-  background:none; border-left:none; border-right:none; border-top:none;
-  font-family:var(--font-body);
-}
-.auth-tab.active { color:var(--charcoal); border-bottom-color:var(--charcoal); }
-.auth-body { padding:28px; }
-.auth-fg { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
-.auth-fg label { font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ash); font-weight:600; }
-.auth-fg input {
-  border:1.5px solid var(--ash-faint); border-radius:var(--radius);
-  padding:12px 14px; font-size:0.9rem; outline:none;
-  transition:all var(--transition); color:var(--charcoal);
-  font-family:var(--font-body);
-}
-.auth-fg input:focus { border-color:var(--ash); box-shadow:0 0 0 3px rgba(43,43,43,0.08); }
-.auth-btn {
-  width:100%; background:var(--charcoal); color:var(--white);
-  padding:14px; border-radius:var(--radius);
-  font-size:0.8rem; letter-spacing:0.1em; text-transform:uppercase;
-  font-weight:700; border:none; cursor:pointer;
-  transition:all var(--transition); font-family:var(--font-body);
-  margin-top:4px;
-}
-.auth-btn:hover { background:var(--ash); }
-.auth-err { color:var(--red); font-size:0.78rem; margin-top:8px; display:none; text-align:center; }
-.auth-success { color:var(--green); font-size:0.78rem; margin-top:8px; display:none; text-align:center; }
-.google-btn {
-  width:100%; display:flex; align-items:center; justify-content:center; gap:10px;
-  padding:13px 20px; background:#fff; border:1.5px solid #dadce0;
-  border-radius:var(--radius); font-size:0.88rem; font-weight:600; color:#3c4043;
-  cursor:pointer; transition:background 0.18s,box-shadow 0.18s;
-  font-family:var(--font-body); margin-bottom:4px;
-}
-.google-btn:hover { background:#f8f9fa; box-shadow:0 2px 8px rgba(0,0,0,0.12); }
-.auth-divider {
-  display:flex; align-items:center; gap:10px; text-align:center;
-  font-size:0.72rem; color:var(--ash); letter-spacing:0.08em;
-  text-transform:uppercase; margin:14px 0;
-}
-.auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:var(--ash-faint); }
-.forgot-link {
-  display:block; text-align:center; margin-top:12px;
-  font-size:0.75rem; color:var(--ash-lt); cursor:pointer;
-  transition:color var(--transition);
-}
-.forgot-link:hover { color:var(--charcoal); }
 
-/* ── PHONE VERIFY OVERLAY ─────────────────────────────────── */
-.email-overlay {
-  display:none; position:fixed; inset:0;
-  background:rgba(0,0,0,0.6); z-index:4600;
-  align-items:center; justify-content:center; padding:16px;
-}
-.email-overlay.open { display:flex; animation:overlayFadeIn 0.3s ease forwards; }
-.phone-modal {
-  background:#fff; border-radius:var(--radius-lg);
-  width:100%; max-width:420px;
-  box-shadow:var(--shadow-lg);
-  animation:modalSlideUp 0.38s cubic-bezier(0.4,0,0.2,1) forwards;
-  overflow:hidden;
-}
-.phone-modal-body { padding:28px; }
-.phone-subtitle {
-  font-size:0.88rem; color:var(--ash-lt); margin-bottom:20px; line-height:1.6;
-}
-.phone-cc-row { display:flex; gap:8px; margin-bottom:14px; }
-.phone-cc-select {
-  border:1.5px solid var(--ash-faint); border-radius:var(--radius);
-  padding:12px 10px; font-size:0.85rem; color:var(--charcoal);
-  background:#fff; font-family:var(--font-body); cursor:pointer;
-  outline:none; flex-shrink:0; width:128px;
-  transition:border-color var(--transition);
-}
-.phone-cc-select:focus { border-color:var(--ash); }
-.phone-num-input {
-  flex:1; border:1.5px solid var(--ash-faint); border-radius:var(--radius);
-  padding:12px 14px; font-size:0.88rem; color:var(--charcoal);
-  font-family:var(--font-body); outline:none;
-  transition:border-color var(--transition);
-}
-.phone-num-input:focus { border-color:var(--ash); box-shadow:0 0 0 3px rgba(43,43,43,0.08); }
-.otp-row { display:flex; gap:10px; justify-content:center; margin-bottom:20px; }
-.otp-digit {
-  width:44px; height:52px; border:1.5px solid var(--ash-faint);
-  border-radius:var(--radius); text-align:center; font-size:1.4rem;
-  font-weight:600; color:var(--charcoal); font-family:var(--font-body);
-  outline:none; transition:border-color var(--transition);
-  -moz-appearance:textfield; appearance:textfield;
-}
-.otp-digit::-webkit-outer-spin-button,
-.otp-digit::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
-.otp-digit:focus { border-color:var(--bronze); box-shadow:0 0 0 3px rgba(156,110,166,0.15); }
-.otp-digit.filled { border-color:var(--charcoal); }
-.resend-row { text-align:center; margin-top:14px; font-size:0.78rem; color:var(--ash-lt); min-height:20px; }
-.resend-btn {
-  background:none; border:none; color:var(--bronze); font-size:0.78rem;
-  cursor:pointer; font-family:var(--font-body); font-weight:600;
-  padding:0; text-decoration:underline;
-}
-.resend-btn:hover { color:var(--bronze-lt); }
-.phone-skip-link {
-  display:block; text-align:center; margin-top:14px; font-size:0.75rem;
-  color:var(--ash-lt); cursor:pointer; transition:color var(--transition);
-}
-.phone-skip-link:hover { color:var(--charcoal); }
 /* Toast */
 .ah-toast {
   position:fixed; bottom:90px; left:50%; transform:translateX(-50%) translateY(20px);
@@ -2020,11 +1830,6 @@ footer { background:#2b2b2b; padding:72px 0 36px; border-top:1px solid rgba(255,
   transition:opacity 0.3s,transform 0.3s; white-space:nowrap;
 }
 .ah-toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
-@media(max-width:480px) {
-  .otp-digit { width:38px; height:46px; font-size:1.2rem; }
-  .otp-row { gap:7px; }
-  .phone-cc-select { width:110px; }
-}
 
 /* Nav auth-area skeleton — shown while Firebase resolves auth state */
 .nav-skeleton {
@@ -2035,12 +1840,6 @@ footer { background:#2b2b2b; padding:72px 0 36px; border-top:1px solid rgba(255,
 @keyframes navSkeletonPulse {
   0%,100% { opacity:0.35; }
   50%      { opacity:0.75; }
-}
-/* Auth modal booking-context note */
-.auth-note {
-  padding:10px 20px; background:rgba(156,110,166,0.08);
-  border-left:3px solid var(--bronze); font-size:0.78rem;
-  color:var(--charcoal); font-weight:500; line-height:1.5;
 }
 /* Nav user button */
 .nav-user-btn {
@@ -2063,251 +1862,6 @@ footer { background:#2b2b2b; padding:72px 0 36px; border-top:1px solid rgba(255,
   white-space:nowrap;
 }
 @media(max-width:600px) { .nav-user-label { display:none; } .nav-user-btn { padding:5px; } }
-
-/* Profile Sidebar */
-.profile-sidebar {
-  position:fixed; inset:0; z-index:4500;
-  width:100%; max-width:100%;
-  background:#f7f5f2; display:flex; flex-direction:column;
-  transform:translateY(100%);
-  transition:transform 0.4s cubic-bezier(0.4,0,0.2,1);
-  overflow:hidden;
-}
-.profile-sidebar.open { transform:translateY(0); }
-.profile-backdrop { display:none; }
-.profile-backdrop.open { display:none; }
-.profile-head {
-  background:var(--charcoal); padding:18px 24px;
-  display:flex; align-items:center; justify-content:space-between;
-  flex-shrink:0;
-}
-.profile-head h3 { color:var(--white); font-family:var(--font-display); font-size:1.2rem; font-weight:400; }
-.profile-close { background:none; border:none; color:rgba(255,255,255,0.5); font-size:1.2rem; cursor:pointer; }
-.profile-body { flex:1; overflow-y:auto; padding:0; }
-
-/* Profile Avatar Section */
-.profile-avatar-section {
-  background:var(--ash-faint); padding:28px 24px;
-  display:flex; align-items:center; gap:18px;
-  border-bottom:1px solid var(--ash-faint);
-}
-.profile-avatar-wrap { position:relative; flex-shrink:0; }
-.profile-avatar {
-  width:72px; height:72px; border-radius:50%;
-  object-fit:cover; border:3px solid var(--white);
-  box-shadow:var(--shadow-sm); background:var(--ash);
-  display:flex; align-items:center; justify-content:center;
-  font-size:1.4rem; font-weight:600; color:var(--white);
-}
-.profile-avatar-edit {
-  position:absolute; bottom:0; right:0;
-  width:24px; height:24px; border-radius:50%;
-  background:var(--charcoal); color:var(--white);
-  border:2px solid var(--white); display:flex;
-  align-items:center; justify-content:center;
-  font-size:0.65rem; cursor:pointer; transition:all var(--transition);
-}
-.profile-avatar-edit:hover { background:var(--ash); transform:scale(1.1); }
-.profile-info-brief { flex:1; }
-.profile-info-name { font-family:var(--font-display); font-size:1.2rem; color:var(--charcoal); font-weight:400; }
-.profile-info-email { font-size:0.78rem; color:var(--ash-lt); margin-top:2px; }
-.profile-info-badge {
-  display:inline-flex; align-items:center; gap:4px;
-  background:rgba(45,106,79,0.1); color:var(--green);
-  font-size:0.65rem; padding:3px 9px; border-radius:20px;
-  font-weight:600; margin-top:6px;
-}
-
-/* Profile Tabs */
-.profile-tabs { display:flex; border-bottom:1px solid var(--ash-faint); }
-.profile-tab {
-  flex:1; padding:14px 8px; text-align:center;
-  font-size:0.72rem; font-weight:600; letter-spacing:0.06em;
-  text-transform:uppercase; cursor:pointer; color:var(--ash-lt);
-  border-bottom:2px solid transparent; transition:all var(--transition);
-  background:none; border-left:none; border-right:none; border-top:none;
-  font-family:var(--font-body);
-}
-.profile-tab.active { color:var(--charcoal); border-bottom-color:var(--charcoal); }
-.profile-panel { display:none; padding:24px; }
-.profile-panel.active { display:block; }
-
-/* Profile Form */
-.profile-fg { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
-.profile-fg label { font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ash); font-weight:600; }
-.profile-fg input {
-  border:1.5px solid var(--ash-faint); border-radius:var(--radius);
-  padding:11px 14px; font-size:0.875rem; outline:none;
-  transition:all var(--transition); color:var(--charcoal); font-family:var(--font-body);
-}
-.profile-fg input:focus { border-color:var(--ash); box-shadow:0 0 0 3px rgba(43,43,43,0.08); }
-.profile-save-btn {
-  width:100%; background:var(--charcoal); color:var(--white);
-  padding:13px; border-radius:var(--radius); border:none; cursor:pointer;
-  font-size:0.78rem; font-weight:700; letter-spacing:0.08em;
-  text-transform:uppercase; font-family:var(--font-body);
-  transition:background var(--transition); margin-top:8px;
-}
-.profile-save-btn:hover { background:var(--ash); }
-.profile-save-msg { font-size:0.78rem; text-align:center; margin-top:8px; display:none; }
-
-/* Booking History */
-.booking-history-item {
-  background:var(--white); border-radius:var(--radius-lg);
-  padding:18px; margin-bottom:12px;
-  border:1px solid var(--ash-faint);
-  transition:all var(--transition);
-  box-shadow:var(--shadow-sm);
-}
-.booking-history-item:hover { border-color:rgba(61,61,61,0.18); box-shadow:var(--shadow-md); }
-.bh-top {
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:8px;
-}
-.bh-ref {
-  font-size:0.65rem; letter-spacing:0.14em; text-transform:uppercase;
-  color:var(--ash-lt); font-weight:600;
-}
-.bh-apt {
-  font-family:var(--font-display); font-size:1.05rem;
-  color:var(--charcoal); margin-bottom:14px; font-weight:400; line-height:1.2;
-}
-.bh-dates-row {
-  display:flex; align-items:center; gap:10px;
-  background:var(--ash-faint); border-radius:var(--radius);
-  padding:10px 12px; margin-bottom:14px; flex-wrap:wrap;
-}
-.bh-date-block { display:flex; flex-direction:column; gap:2px; }
-.bh-date-lbl { font-size:0.6rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--ash-lt); font-weight:600; }
-.bh-date-val { font-size:0.82rem; color:var(--charcoal); font-weight:600; }
-.bh-date-arrow { color:var(--ash-lt); font-size:0.75rem; margin:0 2px; align-self:center; }
-.bh-nights-block { margin-left:auto; text-align:right; }
-.bh-footer {
-  display:flex; align-items:center; justify-content:space-between;
-  padding-top:12px; border-top:1px solid var(--ash-faint);
-}
-.bh-amount-wrap { display:flex; flex-direction:column; gap:1px; }
-.bh-amount-lbl { font-size:0.6rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--ash-lt); font-weight:600; }
-.bh-amount { font-family:var(--font-display); font-size:1.2rem; color:var(--charcoal); font-weight:500; }
-.bh-wa-btn {
-  font-size:0.7rem; font-weight:700; letter-spacing:0.06em; text-transform:uppercase;
-  background:#25D366; color:#fff; padding:7px 14px; border-radius:var(--radius);
-  text-decoration:none; transition:all var(--transition);
-}
-.bh-wa-btn:hover { background:#1ebe5a; }
-.bh-status {
-  font-size:0.65rem; font-weight:700; letter-spacing:0.08em;
-  text-transform:uppercase; padding:4px 12px; border-radius:20px;
-}
-.bh-confirmed { background:rgba(45,106,79,0.1); color:var(--green); }
-.bh-pending   { background:rgba(201,169,110,0.15); color:#8B6914; }
-.bh-empty { text-align:center; padding:32px 0; color:var(--ash-lt); font-style:italic; font-size:0.875rem; }
-.bh-empty-state { text-align:center; padding:40px 16px; }
-.bh-empty-icon { font-size:2.8rem; margin-bottom:12px; }
-.bh-empty-title { font-family:var(--font-display); font-size:1.1rem; color:var(--charcoal); margin-bottom:6px; font-weight:400; }
-.bh-empty-sub { font-size:0.82rem; color:var(--ash-lt); line-height:1.7; max-width:260px; margin:0 auto; }
-
-/* Sign out */
-.profile-signout {
-  width:100%; background:none; border:1.5px solid var(--ash-faint);
-  color:var(--ash-lt); padding:12px; border-radius:var(--radius);
-  font-size:0.78rem; font-weight:600; cursor:pointer;
-  transition:all var(--transition); font-family:var(--font-body);
-  margin-top:8px; letter-spacing:0.06em; text-transform:uppercase;
-}
-.profile-signout:hover { border-color:var(--red); color:var(--red); }
-/* Profile dashboard */
-.profile-back-btn {
-  display:flex; align-items:center; gap:6px;
-  background:none; border:none; color:rgba(255,255,255,0.7);
-  font-size:0.78rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase;
-  cursor:pointer; font-family:var(--font-body); transition:color var(--transition);
-}
-.profile-back-btn:hover { color:var(--white); }
-.profile-signout-top {
-  background:none; border:1.5px solid rgba(255,255,255,0.2);
-  color:rgba(255,255,255,0.7); font-size:0.7rem; font-weight:600;
-  letter-spacing:0.08em; text-transform:uppercase; cursor:pointer;
-  padding:6px 14px; border-radius:var(--radius); font-family:var(--font-body);
-  transition:all var(--transition);
-}
-.profile-signout-top:hover { border-color:rgba(255,100,100,0.6); color:#ff6464; }
-.pd-container { max-width:720px; margin:0 auto; padding:0 24px 120px; }
-.pd-hero {
-  display:flex; align-items:center; gap:20px;
-  padding:32px 0 24px; border-bottom:1px solid rgba(43,43,43,0.1);
-  margin-bottom:0;
-}
-.pd-hero-avatar-wrap { position:relative; flex-shrink:0; }
-.pd-avatar {
-  width:72px; height:72px; border-radius:50%;
-  background:var(--bronze); color:var(--white);
-  display:flex; align-items:center; justify-content:center;
-  font-size:1.5rem; font-weight:700; overflow:hidden;
-  box-shadow:0 4px 20px rgba(156,110,166,0.25);
-}
-.pd-avatar-edit {
-  position:absolute; bottom:0; right:0;
-  width:26px; height:26px; border-radius:50%;
-  background:var(--charcoal); color:var(--white);
-  display:flex; align-items:center; justify-content:center;
-  cursor:pointer; border:2px solid var(--white);
-  transition:background var(--transition);
-}
-.pd-avatar-edit:hover { background:var(--ash); }
-.pd-hero-name { font-family:var(--font-display); font-size:1.4rem; color:var(--charcoal); font-weight:400; }
-.pd-hero-email { font-size:0.8rem; color:var(--ash-lt); margin-top:3px; }
-.pd-hero-badge {
-  display:inline-flex; align-items:center; gap:4px;
-  background:rgba(156,110,166,0.08); border:1px solid rgba(156,110,166,0.2);
-  color:var(--bronze); font-size:0.65rem; font-weight:700;
-  letter-spacing:0.1em; text-transform:uppercase; padding:4px 10px;
-  border-radius:20px; margin-top:8px;
-}
-.pd-stats {
-  display:flex; align-items:center;
-  background:var(--white); border-radius:14px;
-  border:1px solid rgba(43,43,43,0.08);
-  padding:20px 24px; margin:20px 0;
-  box-shadow:0 2px 12px rgba(0,0,0,0.04);
-}
-.pd-stat { flex:1; text-align:center; }
-.pd-stat-num { font-family:var(--font-display); font-size:1.6rem; color:var(--charcoal); font-weight:400; }
-.pd-stat-lbl { font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--ash-lt); font-weight:600; margin-top:2px; }
-.pd-stat-div { width:1px; height:36px; background:rgba(43,43,43,0.1); }
-.pd-tabs { margin-bottom:20px; border-bottom:1px solid rgba(43,43,43,0.1); }
-.pd-card {
-  background:var(--white); border-radius:14px;
-  border:1px solid rgba(43,43,43,0.08);
-  padding:24px; box-shadow:0 2px 12px rgba(0,0,0,0.04);
-}
-.pd-card-title {
-  font-family:var(--font-display); font-size:1rem; color:var(--charcoal);
-  font-weight:400; margin-bottom:20px; padding-bottom:12px;
-  border-bottom:1px solid var(--ash-faint);
-}
-.pd-book-cta {
-  text-align:center; padding:24px 0 0;
-  border-top:1px solid rgba(43,43,43,0.06); margin-top:24px;
-}
-.pd-book-cta p { font-size:0.875rem; color:var(--ash-lt); margin-bottom:12px; }
-.pd-browse-btn {
-  background:var(--charcoal); color:var(--white);
-  border:none; padding:12px 28px; border-radius:var(--radius);
-  font-size:0.8rem; font-weight:600; cursor:pointer;
-  font-family:var(--font-body); letter-spacing:0.06em;
-  text-transform:uppercase; transition:all var(--transition);
-}
-.pd-browse-btn:hover { background:var(--ash); }
-@media(max-width:600px) {
-  .pd-container { padding:0 16px 100px; }
-  .pd-hero { gap:14px; padding:20px 0 18px; }
-  .pd-avatar { width:56px; height:56px; font-size:1.1rem; }
-  .pd-hero-name { font-size:1.1rem; }
-  .pd-stats { padding:14px 12px; }
-  .pd-stat-num { font-size:1.2rem; }
-  .nav-guest-name { display:none; }
-}
 
 /* PAYMENT MODAL */
 .pay-overlay {
@@ -2882,16 +2436,6 @@ body.login-open {
   .pay-body { padding:20px; padding-bottom:max(20px, env(safe-area-inset-bottom)); }
   .pay-frow { grid-template-columns:1fr 1fr; }
   .pay-btn { padding:15px; font-size:0.85rem; }
-
-  /* Profile sidebar — full width slide-in */
-  .profile-sidebar { max-width:100%; border-radius:0; }
-  .profile-panel { padding:20px 16px; }
-  /* Extra bottom space so sign-out isn't behind the bottom nav */
-  .profile-panel.active { padding-bottom:88px; }
-
-  /* Booking history date row — wrap gracefully */
-  .bh-dates-row { gap:8px; }
-  .bh-nights-block { margin-left:0; width:100%; border-top:1px solid rgba(61,61,61,0.07); padding-top:8px; margin-top:4px; flex-direction:row; justify-content:space-between; }
 }
 
 /* ============================================================
@@ -2969,8 +2513,6 @@ body.login-open {
 [dir="rtl"] { text-align:right; }
 [dir="rtl"] .nav-links, [dir="rtl"] .hero-content,
 [dir="rtl"] .listings-header, [dir="rtl"] .contact-info { direction:rtl; }
-[dir="rtl"] .profile-sidebar { left:0; right:auto; transform:translateX(-100%); }
-[dir="rtl"] .profile-sidebar.open { transform:translateX(0); }
 [dir="rtl"] .eyebrow { flex-direction:row-reverse; }
 
 /* ── 480px (small phones) ── */
@@ -3350,23 +2892,6 @@ body.login-open {
         </div>
       </div>
       <button class="mobile-close" onclick="closeMenu()" aria-label="Close menu">✕</button>
-    </div>
-
-    <!-- Auth — logged-out -->
-    <div class="mobile-menu-auth" id="mobileMenuAuthLoggedOut">
-      <button class="mobile-auth-signin" onclick="closeMenu();openAuthModal('login')">
-        <i class="fa-regular fa-user"></i> Sign In
-      </button>
-      <button class="mobile-auth-signup" onclick="closeMenu();openAuthModal('register')">
-        Create Account
-      </button>
-    </div>
-    <!-- Auth — logged-in -->
-    <div class="mobile-menu-auth" id="mobileMenuAuthLoggedIn" style="display:none">
-      <p class="mobile-menu-user-name" id="mobileMenuUserName"></p>
-      <button class="mobile-auth-account" onclick="closeMenu();handleNavUser()">
-        <i class="fa-regular fa-user"></i> My Account
-      </button>
     </div>
 
     <!-- Nav links (secondary) -->
@@ -4233,6 +3758,8 @@ body.login-open {
       <!-- STEP 1: Guest Details -->
       <div class="pay-step-panel active" id="pay-panel-1">
         <div class="pay-fg"><label data-i18n="pay_lbl_name">Full Name</label><input type="text" id="pName" data-i18n-ph="pay_ph_name" placeholder="Your full name"></div>
+        <div class="pay-fg"><label data-i18n="pay_lbl_email">Email Address</label><input type="email" id="pEmail" class="pay-input" placeholder="Email address" required autocomplete="email"></div>
+        <div class="pay-fg"><label data-i18n="pay_lbl_wa">WhatsApp</label><input type="tel" id="pPhone" class="pay-input" placeholder="Phone number" required autocomplete="tel"></div>
         <div class="pay-frow">
           <div class="pay-fg"><label data-i18n="pay_lbl_checkin">Check-In</label><input type="date" id="pIn" onchange="calcPay()"></div>
           <div class="pay-fg"><label data-i18n="pay_lbl_checkout">Check-Out</label><input type="date" id="pOut" onchange="calcPay()"></div>
@@ -4296,26 +3823,10 @@ body.login-open {
           <div style="font-size:2.2rem;margin-bottom:8px;">✓</div>
           <div style="font-family:var(--font-display);font-size:1.3rem;color:var(--charcoal);margin-bottom:6px;font-weight:400;">Payment received!</div>
           <p style="font-size:0.8rem;color:var(--ash-lt);" id="pendingRef">Ref: —</p>
+          <p style="font-size:0.85rem;color:var(--ash-lt);margin-top:14px;" id="finalizingMsg">Confirming your booking…</p>
         </div>
-        <div class="pay-fg">
-          <label>Your Email <span style="color:var(--red)">*</span></label>
-          <input type="email" id="postEmail" placeholder="For your booking confirmation">
-        </div>
-        <div class="account-create-section" style="margin-top:12px;">
-          <div class="account-toggle">
-            <input type="checkbox" id="createAccountCheck" onchange="toggleAccountFields()">
-            <label for="createAccountCheck">Save my details for next time (create account)</label>
-          </div>
-          <div class="account-fields" id="accountFields">
-            <div class="pay-fg" style="margin-top:10px;margin-bottom:4px;">
-              <label>Password</label>
-              <input type="password" id="accountPassword" placeholder="Create a password (min 6 characters)">
-            </div>
-          </div>
-        </div>
-        <p class="pay-err" id="payErr4" style="display:none;color:var(--red);font-size:0.78rem;margin-top:10px;"></p>
-        <button class="pay-btn" id="confirmBookingBtn" onclick="submitBookingEmail()" style="margin-top:14px;">Confirm Booking →</button>
-        <button onclick="submitBookingEmail(true)" style="width:100%;margin-top:10px;background:none;border:none;font-size:0.8rem;color:var(--ash-lt);cursor:pointer;font-family:var(--font-body);padding:6px 0;">Continue as guest (no account)</button>
+        <p class="pay-err" id="payErr4" style="display:none;color:var(--red);font-size:0.78rem;margin-top:10px;text-align:center;"></p>
+        <button class="pay-btn" id="retryBookingBtn" onclick="retryFinalizeBooking()" style="margin-top:14px;display:none;">Retry →</button>
       </div>
 
       <!-- STEP 4: Booking Confirmed -->
@@ -4675,9 +4186,6 @@ function _closeModalById(id) {
     case 'aptOverlay':          closeApt();          break;
     case 'lightbox':            closeLb();           break;
     case 'payOverlay':          closePay();          break;
-    case 'authOverlay':         closeAuthModal();    break;
-    case 'emailVerifyOverlay':  closeEmailVerify();  break;
-    case 'profileSidebar':      closeProfile();      break;
     case 'nbSheet':             closeNbSheet();      break;
     case 'rulesOverlay':        closeRulesModal();   break;
     case 'mobileMenu':          closeMenu();         break;
@@ -5160,10 +4668,16 @@ function goToStep(step) {
 
 function validateStep1() {
   const name   = document.getElementById('pName').value.trim();
+  const email  = document.getElementById('pEmail')?.value.trim() || '';
+  const phone  = document.getElementById('pPhone')?.value.trim() || '';
   const ci     = document.getElementById('pIn').value;
   const co     = document.getElementById('pOut').value;
   const guests = Number(document.getElementById('pGuests')?.value || 1);
   if (!name)   return 'Please enter your full name.';
+  if (!email || !email.includes('@') || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+               return 'Please enter a valid email address.';
+  if (!phone || phone.replace(/\D/g,'').length < 10)
+               return 'Please enter a valid phone number (at least 10 digits).';
   if (!ci)     return 'Please select a check-in date.';
   if (!co)     return 'Please select a check-out date.';
   const nights = Math.ceil((new Date(co) - new Date(ci)) / (1000*60*60*24));
@@ -5224,6 +4738,8 @@ async function initPay() {
   if (!currentAptData) return;
 
   const name   = document.getElementById('pName')?.value?.trim() || '';
+  const email  = document.getElementById('pEmail')?.value?.trim() || '';
+  const phone  = document.getElementById('pPhone')?.value?.trim() || '';
   const ci     = document.getElementById('pIn')?.value || '';
   const co     = document.getElementById('pOut')?.value || '';
   const guests = Number(document.getElementById('pGuests')?.value || 1);
@@ -5283,6 +4799,8 @@ async function initPay() {
   const pendingPayload = {
     paystackRef: ref,
     guestName:   name,
+    guestEmail:  email,
+    guestPhone:  phone,
     aptId:       aptData.id,
     aptName:     aptData.name,
     location:    aptData.location || '',
@@ -5314,16 +4832,16 @@ async function initPay() {
         }).catch(() => {});
       }
 
-      // Show step 3 — email collection
+      // Show step 3 — confirming the booking (guest info already collected in Step 1)
       const prEl = document.getElementById('pendingRef');
       if (prEl) prEl.textContent = 'Ref: ' + paystackRes.reference;
 
-      // Pre-fill email if user is already signed in
-      const postEmailEl = document.getElementById('postEmail');
-      if (postEmailEl && currentUser?.email) postEmailEl.value = currentUser.email;
-
       if (btn) { btn.disabled = false; btn.textContent = 'Pay Now →'; }
       goToStep(3);
+
+      // Payment succeeded — finalize the booking now. No further user action
+      // needed since name/email/phone were already collected pre-payment.
+      _finalizeBooking(pendingPayload);
     })();
   }
 
@@ -5335,7 +4853,7 @@ async function initPay() {
   try {
     const handler = PaystackPop.setup({
       key:      PAYSTACK_KEY,
-      email:    'booking@accenthomesltd.com',
+      email:    email,
       amount:   total * 100,
       currency: 'NGN',
       ref:      ref,
@@ -5351,23 +4869,15 @@ async function initPay() {
   }
 }
 
-async function submitBookingEmail(skipAccount) {
-  const pendingStr = localStorage.getItem('ah_pending_payment');
-  if (!pendingStr) {
-    showErr('payErr4', 'Payment data not found. Please contact us with your reference number.');
-    return;
-  }
-  const pending = JSON.parse(pendingStr);
-
-  const email = document.getElementById('postEmail')?.value.trim() || '';
-  if (!email || !email.includes('@')) {
-    showErr('payErr4', 'Please enter a valid email address.');
-    return;
-  }
-
+// Finalizes the booking right after Paystack confirms payment. Guest name/
+// email/phone were already collected in Step 1, so this needs no further
+// user input — it either advances to Step 4 or offers a retry on failure.
+async function _finalizeBooking(pending) {
   hideErr('payErr4');
-  const btn = document.getElementById('confirmBookingBtn');
-  if (btn) { btn.disabled = true; btn.textContent = 'Confirming…'; }
+  const retryBtn = document.getElementById('retryBookingBtn');
+  const fmEl     = document.getElementById('finalizingMsg');
+  if (retryBtn) retryBtn.style.display = 'none';
+  if (fmEl) fmEl.textContent = 'Confirming your booking…';
 
   try {
     const res = await fetch(FUNCTIONS_BASE_URL + '/createBooking', {
@@ -5385,65 +4895,51 @@ async function submitBookingEmail(skipAccount) {
         caution:     pending.caution,
         total:       pending.total,
         guestName:   pending.guestName,
-        guestEmail:  email,
+        guestEmail:  pending.guestEmail,
+        guestPhone:  pending.guestPhone,
         paystackRef: pending.paystackRef
       })
     });
     const json = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      if (btn) { btn.disabled = false; btn.textContent = 'Confirm Booking →'; }
+      if (fmEl) fmEl.textContent = '';
       showErr('payErr4', json.error || 'Booking confirmation failed. Please contact us with ref: ' + pending.paystackRef);
+      if (retryBtn) retryBtn.style.display = 'block';
       return;
-    }
-
-    const bookingId = json.bookingId;
-    let accountMsg  = '';
-
-    if (!skipAccount) {
-      const wantsAccount = document.getElementById('createAccountCheck')?.checked;
-      if (wantsAccount && fbReady && auth) {
-        const password = document.getElementById('accountPassword')?.value || '';
-        if (password.length >= 6) {
-          try {
-            const cred = await auth.createUserWithEmailAndPassword(email, password);
-            await cred.user.updateProfile({ displayName: pending.guestName });
-            await db.collection('guestProfiles').doc(cred.user.uid).set({
-              name: pending.guestName, email,
-              createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            if (bookingId) await _linkBookingToAccount(bookingId, cred.user).catch(() => {});
-            accountMsg = 'Account created! Sign in any time to view your bookings.';
-          } catch(e) {
-            accountMsg = e.code === 'auth/email-already-in-use'
-              ? 'This email already has an account — sign in to view your bookings.'
-              : 'Account creation failed: ' + e.message;
-          }
-        }
-      } else if (currentUser && bookingId) {
-        await _linkBookingToAccount(bookingId, currentUser).catch(() => {});
-      }
     }
 
     localStorage.removeItem('ah_pending_payment');
 
     const cr    = document.getElementById('confirmRef');
     const cm    = document.getElementById('confirmMsg');
-    const amEl  = document.getElementById('accountCreatedMsg');
     const _tCnf = LANGS[_activeLang] || LANGS['en'];
     const tpl   = _tCnf.pay_confirm_msg || 'Thank you {name}. Your booking for {apt} is confirmed.';
     if (cm) cm.textContent = tpl.replace('{name}', pending.guestName).replace('{apt}', pending.aptName);
     if (cr) cr.textContent = pending.paystackRef;
-    if (amEl && accountMsg) { amEl.textContent = accountMsg; amEl.style.display = 'block'; }
     _welcomeBooking = { name: pending.guestName, apt: pending.aptName, checkIn: pending.checkIn, checkOut: pending.checkOut, ref: pending.paystackRef };
     goToStep(4);
     loadListings().catch(() => {});
 
   } catch(e) {
-    if (btn) { btn.disabled = false; btn.textContent = 'Confirm Booking →'; }
-    const ref = JSON.parse(localStorage.getItem('ah_pending_payment') || '{}').paystackRef || '';
-    showErr('payErr4', 'Network error. Please try again or contact us' + (ref ? ' with ref: ' + ref : '') + '.');
+    if (fmEl) fmEl.textContent = '';
+    showErr('payErr4', 'Network error. Please try again or contact us with ref: ' + pending.paystackRef + '.');
+    if (retryBtn) retryBtn.style.display = 'block';
   }
+}
+
+function retryFinalizeBooking() {
+  const pendingStr = localStorage.getItem('ah_pending_payment');
+  if (!pendingStr) {
+    showErr('payErr4', 'Payment data not found. Please contact us with your reference number.');
+    return;
+  }
+  _finalizeBooking(JSON.parse(pendingStr));
+}
+
+async function submitBookingEmail(skipAccount) {
+  // Phase 3 cleanup TODO: remove entirely — email now collected in Step 1 form as of Phase 1 refactor
+  return;
 }
 
 async function _linkBookingToAccount(bookingId, user) {
@@ -5476,7 +4972,7 @@ function resetPayModal() {
   const amEl = document.getElementById('accountCreatedMsg');
   if (amEl) { amEl.style.display = 'none'; amEl.textContent = ''; }
   document.getElementById('payModalTitle').textContent = (LANGS[_activeLang]||LANGS['en']).pay_title_modal||'Book Residence';
-  ['pName', 'pIn', 'pOut', 'postEmail', 'accountPassword'].forEach(id => {
+  ['pName', 'pEmail', 'pPhone', 'pIn', 'pOut'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.value = '';
   });
@@ -5541,19 +5037,22 @@ async function resumePendingPayment() {
   // Restore step 1 fields from pending data
   const nameEl = document.getElementById('pName');
   if (nameEl) nameEl.value = pending.guestName || '';
+  const emailEl = document.getElementById('pEmail');
+  if (emailEl) emailEl.value = pending.guestEmail || '';
+  const phoneEl = document.getElementById('pPhone');
+  if (phoneEl) phoneEl.value = pending.guestPhone || '';
   const inEl  = document.getElementById('pIn');
   if (inEl)  inEl.value  = pending.checkIn || '';
   const outEl = document.getElementById('pOut');
   if (outEl) outEl.value = pending.checkOut || '';
   calcPay();
-  // Skip to step 3 since payment already went through
+  // Skip to step 3 since payment already went through — retry finalizing the booking
   const prEl = document.getElementById('pendingRef');
   if (prEl) prEl.textContent = 'Ref: ' + pending.paystackRef;
-  const postEmailEl = document.getElementById('postEmail');
-  if (postEmailEl && currentUser?.email) postEmailEl.value = currentUser.email;
   // Animate directly to step 3 (bypass validation — payment already taken)
   currentStep = 2;
   goToStep(3);
+  _finalizeBooking(pending);
   const b = document.getElementById('pendingPayBanner');
   if (b) b.remove();
 }
@@ -5566,6 +5065,7 @@ let currentUser = null;
 
 // ── AUTH STATE LISTENER ──────────────────────────────────────
 function initAuth() {
+  return; // Phase 1 accounts removal: never register the auth-state listener. Rest of body left intact for Phase 3 cleanup.
   if (!fbReady || !auth) {
     // Firebase unavailable (demo mode) — show logged-out nav immediately
     showApp({ instant: true });
@@ -7408,7 +6908,7 @@ checkMaintenance();
 const LANGS = {
   en:{name:'English',flag:'🇬🇧',dir:'ltr',
     nav_apartments:'Apartments',nav_explore:'Explore',nav_gallery:'Gallery',nav_lagos:'Lagos',nav_reviews:'Reviews',nav_book:'Book a Stay',
-    hero_eyebrow:'Asaba, Delta State — Nigeria',hero_title:"Asaba's Finest<br><em>Address</em><br>Is Yours",hero_sub:"Experience the pinnacle of luxury living in Asaba. Meticulously appointed residences where every detail speaks of refinement and every stay feels like an event.",hero_cta1:'Browse Residences',hero_cta2:'WhatsApp Us',hero_stat_residences:'Residences',hero_stat_rating:'Guest Rating',hero_stat_support:'Support',hero_stat_verified:'Verified',hero_scroll:'Scroll',
+    hero_eyebrow:'Asaba, Delta State — Nigeria',hero_title:"Four Homes<br><em>...</em><br>Yours To Choose",hero_sub:"Experience the pinnacle of luxury living in Asaba. Meticulously appointed residences where every detail speaks of refinement and every stay feels like an event.",hero_cta1:'Browse Residences',hero_cta2:'WhatsApp Us',hero_stat_residences:'Residences',hero_stat_rating:'Guest Rating',hero_stat_support:'Support',hero_stat_verified:'Verified',hero_scroll:'Scroll',
     sec_residences_eyebrow:'Our Residences',sec_residences_title:'Curated for the<br><em>Discerning Guest</em>',sec_residences_lead:'Each residence is individually appointed and maintained to a standard that consistently exceeds expectations.',
     sec_why_eyebrow:'The Accent Experience',sec_why_title:'Why Guests<br><em>Return</em>',sec_why_lead:"We don't just rent apartments. We curate experiences that guests remember long after checkout.",
     bento1_title:'Verified Properties',bento1_desc:'Every apartment is personally inspected before listing. No surprises. Ever.',bento2_title:'Dedicated Fibre',bento2_desc:'High-speed internet across all units — perfect for remote work or streaming.',bento3_title:'24/7 Security',bento3_desc:'Gated estate with round-the-clock personnel and CCTV coverage.',bento4_title:'Seamless Booking & Payment',bento4_desc:'Book and pay securely online via Paystack. Instant confirmation. Your apartment is reserved the moment payment clears — no back and forth, no uncertainty.',bento5_title:'Fully Equipped',bento5_desc:'Every kitchen stocked with appliances, cookware, and essentials.',bento6_title:'24/7 Light',bento6_desc:'Uninterrupted power supply guaranteed. Steady electricity throughout your stay — no interruptions, no generators.',
@@ -7456,7 +6956,7 @@ const LANGS = {
 
   fr:{name:'Français',flag:'🇫🇷',dir:'ltr',
     nav_apartments:'Appartements',nav_explore:'Explorer',nav_gallery:'Galerie',nav_lagos:'Lagos',nav_reviews:'Avis',nav_book:'Réserver',
-    hero_eyebrow:'Asaba, État du Delta — Nigéria',hero_title:'La Plus Belle<br><em>Adresse</em><br>d\'Asaba',hero_sub:'Découvrez l\'apogée du luxe à Asaba. Des résidences méticuleusement aménagées où chaque détail évoque le raffinement et chaque séjour ressemble à un événement.',hero_cta1:'Voir les résidences',hero_cta2:'WhatsApp',hero_stat_residences:'Résidences',hero_stat_rating:'Note Hôtes',hero_stat_support:'Support',hero_stat_verified:'Vérifié',hero_scroll:'Défiler',
+    hero_eyebrow:'Asaba, État du Delta — Nigéria',hero_title:'Quatre Maisons<br><em>...</em><br>À Vous De Choisir',hero_sub:'Découvrez l\'apogée du luxe à Asaba. Des résidences méticuleusement aménagées où chaque détail évoque le raffinement et chaque séjour ressemble à un événement.',hero_cta1:'Voir les résidences',hero_cta2:'WhatsApp',hero_stat_residences:'Résidences',hero_stat_rating:'Note Hôtes',hero_stat_support:'Support',hero_stat_verified:'Vérifié',hero_scroll:'Défiler',
     sec_residences_eyebrow:'Nos Résidences',sec_residences_title:'Conçues pour l\'<br><em>Hôte Exigeant</em>',sec_residences_lead:'Chaque résidence est individuellement aménagée et maintenue à un niveau qui dépasse constamment les attentes.',
     sec_why_eyebrow:'L\'Expérience Accent',sec_why_title:'Pourquoi nos Hôtes<br><em>Reviennent</em>',sec_why_lead:'Nous ne faisons pas que louer des appartements. Nous créons des expériences dont les clients se souviennent longtemps après leur départ.',
     bento1_title:'Propriétés Vérifiées',bento1_desc:'Chaque appartement est personnellement inspecté avant la mise en ligne. Aucune mauvaise surprise. Jamais.',bento2_title:'Fibre Dédiée',bento2_desc:'Internet haut débit dans toutes les unités — idéal pour le télétravail ou le streaming.',bento3_title:'Sécurité 24/7',bento3_desc:'Résidence sécurisée avec personnel 24h/24 et vidéosurveillance.',bento4_title:'Réservation & Paiement Fluides',bento4_desc:'Réservez et payez en ligne via Paystack. Confirmation instantanée. Votre appartement est réservé dès le paiement — sans allers-retours.',bento5_title:'Entièrement Équipé',bento5_desc:'Chaque cuisine dispose d\'appareils, d\'ustensiles et des essentiels.',bento6_title:'Électricité 24/7',bento6_desc:'Alimentation électrique ininterrompue garantie. Électricité stable pendant tout votre séjour — sans interruption, sans générateur.',
@@ -7504,7 +7004,7 @@ const LANGS = {
 
   es:{name:'Español',flag:'🇪🇸',dir:'ltr',
     nav_apartments:'Apartamentos',nav_explore:'Explorar',nav_gallery:'Galería',nav_lagos:'Lagos',nav_reviews:'Reseñas',nav_book:'Reservar',
-    hero_eyebrow:'Asaba, Estado Delta — Nigeria',hero_title:'La Mejor<br><em>Dirección</em><br>de Asaba',hero_sub:'Experimenta el máximo lujo en Asaba. Residencias meticulosamente equipadas donde cada detalle refleja refinamiento y cada estancia es un evento.',hero_cta1:'Ver residencias',hero_cta2:'WhatsApp',hero_stat_residences:'Residencias',hero_stat_rating:'Valoración',hero_stat_support:'Soporte',hero_stat_verified:'Verificado',hero_scroll:'Desplazar',
+    hero_eyebrow:'Asaba, Estado Delta — Nigeria',hero_title:'Cuatro Hogares<br><em>...</em><br>Tuyos Para Elegir',hero_sub:'Experimenta el máximo lujo en Asaba. Residencias meticulosamente equipadas donde cada detalle refleja refinamiento y cada estancia es un evento.',hero_cta1:'Ver residencias',hero_cta2:'WhatsApp',hero_stat_residences:'Residencias',hero_stat_rating:'Valoración',hero_stat_support:'Soporte',hero_stat_verified:'Verificado',hero_scroll:'Desplazar',
     sec_residences_eyebrow:'Nuestras Residencias',sec_residences_title:'Diseñadas para el<br><em>Huésped Exigente</em>',sec_residences_lead:'Cada residencia es individualmente equipada y mantenida a un estándar que supera constantemente las expectativas.',
     sec_why_eyebrow:'La Experiencia Accent',sec_why_title:'Por qué los Huéspedes<br><em>Regresan</em>',sec_why_lead:'No solo alquilamos apartamentos. Creamos experiencias que los huéspedes recuerdan mucho después del checkout.',
     bento1_title:'Propiedades Verificadas',bento1_desc:'Cada apartamento es inspeccionado personalmente antes de publicarse. Sin sorpresas. Nunca.',bento2_title:'Fibra Dedicada',bento2_desc:'Internet de alta velocidad en todas las unidades — perfecto para trabajo remoto o streaming.',bento3_title:'Seguridad 24/7',bento3_desc:'Urbanización cerrada con personal permanente y cobertura CCTV.',bento4_title:'Reserva y Pago sin Complicaciones',bento4_desc:'Reserva y paga de forma segura en línea via Paystack. Confirmación instantánea. Tu apartamento está reservado en cuanto se confirma el pago.',bento5_title:'Totalmente Equipado',bento5_desc:'Cada cocina equipada con electrodomésticos, utensilios y artículos esenciales.',bento6_title:'Luz 24/7',bento6_desc:'Suministro eléctrico ininterrumpido garantizado. Electricidad estable durante toda tu estancia — sin cortes, sin generadores.',
@@ -7552,7 +7052,7 @@ const LANGS = {
 
   pt:{name:'Português',flag:'🇵🇹',dir:'ltr',
     nav_apartments:'Apartamentos',nav_explore:'Explorar',nav_gallery:'Galeria',nav_lagos:'Lagos',nav_reviews:'Avaliações',nav_book:'Reservar',
-    hero_eyebrow:'Asaba, Estado Delta — Nigéria',hero_title:'O Melhor<br><em>Endereço</em><br>de Asaba',hero_sub:'Experiencie o auge do luxo em Asaba. Residências meticulosamente equipadas onde cada detalhe fala de refinamento e cada estadia parece um evento.',hero_cta1:'Ver residências',hero_cta2:'WhatsApp',hero_stat_residences:'Residências',hero_stat_rating:'Avaliação',hero_stat_support:'Suporte',hero_stat_verified:'Verificado',hero_scroll:'Rolar',
+    hero_eyebrow:'Asaba, Estado Delta — Nigéria',hero_title:'Quatro Casas<br><em>...</em><br>Suas Para Escolher',hero_sub:'Experiencie o auge do luxo em Asaba. Residências meticulosamente equipadas onde cada detalhe fala de refinamento e cada estadia parece um evento.',hero_cta1:'Ver residências',hero_cta2:'WhatsApp',hero_stat_residences:'Residências',hero_stat_rating:'Avaliação',hero_stat_support:'Suporte',hero_stat_verified:'Verificado',hero_scroll:'Rolar',
     sec_residences_eyebrow:'Nossas Residências',sec_residences_title:'Criadas para o<br><em>Hóspede Exigente</em>',sec_residences_lead:'Cada residência é individualmente equipada e mantida a um padrão que supera consistentemente as expectativas.',
     sec_why_eyebrow:'A Experiência Accent',sec_why_title:'Por que os Hóspedes<br><em>Voltam</em>',sec_why_lead:'Não apenas alugamos apartamentos. Criamos experiências que os hóspedes recordam muito após o checkout.',
     bento1_title:'Propriedades Verificadas',bento1_desc:'Cada apartamento é inspecionado pessoalmente antes de ser listado. Sem surpresas. Jamais.',bento2_title:'Fibra Dedicada',bento2_desc:'Internet de alta velocidade em todas as unidades — perfeito para trabalho remoto ou streaming.',bento3_title:'Segurança 24/7',bento3_desc:'Condomínio fechado com pessoal 24h e cobertura CCTV.',bento4_title:'Reserva & Pagamento Fáceis',bento4_desc:'Reserve e pague com segurança online via Paystack. Confirmação instantânea. Seu apartamento fica reservado assim que o pagamento é confirmado.',bento5_title:'Totalmente Equipado',bento5_desc:'Cada cozinha equipada com eletrodomésticos, utensílios e essenciais.',bento6_title:'Luz 24/7',bento6_desc:'Fornecimento de energia ininterrupto garantido. Eletricidade estável durante toda a sua estadia — sem interrupções, sem geradores.',
@@ -7600,7 +7100,7 @@ const LANGS = {
 
   ar:{name:'العربية',flag:'🇸🇦',dir:'rtl',
     nav_apartments:'الشقق',nav_explore:'استكشف',nav_gallery:'المعرض',nav_lagos:'لاغوس',nav_reviews:'التقييمات',nav_book:'احجز إقامة',
-    hero_eyebrow:'أساب، ولاية دلتا — نيجيريا',hero_title:'أفضل<br><em>عنوان</em><br>في أساب',hero_sub:'اكتشف قمة الفخامة في أساب. وحدات سكنية مُجهزة بعناية حيث تعكس كل التفاصيل الرقي وكل إقامة تشعرك بأنها حدث استثنائي.',hero_cta1:'استعرض الوحدات',hero_cta2:'واتساب',hero_stat_residences:'وحدات',hero_stat_rating:'تقييم الضيوف',hero_stat_support:'دعم',hero_stat_verified:'موثق',hero_scroll:'مرر',
+    hero_eyebrow:'أساب، ولاية دلتا — نيجيريا',hero_title:'أربعة منازل<br><em>...</em><br>لك أن تختار',hero_sub:'اكتشف قمة الفخامة في أساب. وحدات سكنية مُجهزة بعناية حيث تعكس كل التفاصيل الرقي وكل إقامة تشعرك بأنها حدث استثنائي.',hero_cta1:'استعرض الوحدات',hero_cta2:'واتساب',hero_stat_residences:'وحدات',hero_stat_rating:'تقييم الضيوف',hero_stat_support:'دعم',hero_stat_verified:'موثق',hero_scroll:'مرر',
     sec_residences_eyebrow:'وحداتنا',sec_residences_title:'مُصمَّمة للضيف<br><em>الراقي</em>',sec_residences_lead:'كل وحدة معيّنة ومُصانة بشكل فردي وفق معيار يتجاوز التوقعات باستمرار.',
     sec_why_eyebrow:'تجربة أكسنت',sec_why_title:'لماذا يعود<br><em>الضيوف</em>',sec_why_lead:'نحن لا نؤجر شققاً فحسب. نصنع تجارب يتذكرها الضيوف طويلاً بعد المغادرة.',
     bento1_title:'عقارات موثقة',bento1_desc:'كل شقة تُفتَّش شخصياً قبل الإدراج. لا مفاجآت. أبداً.',bento2_title:'إنترنت ألياف مخصص',bento2_desc:'إنترنت فائق السرعة في جميع الوحدات — مثالي للعمل عن بُعد أو البث.',bento3_title:'أمن على مدار الساعة',bento3_desc:'مجمع مسوّر مع أفراد أمن وكاميرات مراقبة على مدار الساعة.',bento4_title:'حجز ودفع سلس',bento4_desc:'احجز وادفع بأمان عبر الإنترنت باستخدام Paystack. تأكيد فوري. وحدتك محجوزة فور إتمام الدفع — بلا ذهاب وإياب.',bento5_title:'مجهز بالكامل',bento5_desc:'كل مطبخ مزوّد بالأجهزة وأدوات الطهي والضروريات.',bento6_title:'إضاءة متواصلة 24/7',bento6_desc:'إمداد كهربائي متواصل مضمون. كهرباء مستقرة طوال إقامتك — بلا انقطاع، بلا مولدات.',
@@ -7648,7 +7148,7 @@ const LANGS = {
 
   zh:{name:'中文',flag:'🇨🇳',dir:'ltr',
     nav_apartments:'公寓',nav_explore:'探索',nav_gallery:'图库',nav_lagos:'拉各斯',nav_reviews:'评价',nav_book:'预订住宿',
-    hero_eyebrow:'尼日利亚 · 三角洲州 · 阿萨巴',hero_title:'阿萨巴最佳<br><em>地址</em><br>等您入住',hero_sub:'感受阿萨巴豪华生活的巅峰。精心布置的住所，每个细节都彰显精致，每次入住都如同一场盛事。',hero_cta1:'查看住所',hero_cta2:'WhatsApp',hero_stat_residences:'住所',hero_stat_rating:'客人评分',hero_stat_support:'客服',hero_stat_verified:'认证',hero_scroll:'滚动',
+    hero_eyebrow:'尼日利亚 · 三角洲州 · 阿萨巴',hero_title:'四套住所<br><em>...</em><br>任您挑选',hero_sub:'感受阿萨巴豪华生活的巅峰。精心布置的住所，每个细节都彰显精致，每次入住都如同一场盛事。',hero_cta1:'查看住所',hero_cta2:'WhatsApp',hero_stat_residences:'住所',hero_stat_rating:'客人评分',hero_stat_support:'客服',hero_stat_verified:'认证',hero_scroll:'滚动',
     sec_residences_eyebrow:'我们的住所',sec_residences_title:'为挑剔的<br><em>客人精心打造</em>',sec_residences_lead:'每套住所均经过精心布置和维护，持续超越客人的期望。',
     sec_why_eyebrow:'Accent 体验',sec_why_title:'为何客人<br><em>一再回访</em>',sec_why_lead:'我们不只是出租公寓，我们精心策划令客人在退房后仍久久难忘的体验。',
     bento1_title:'认证房源',bento1_desc:'每套公寓在上架前均经过亲自检查，绝无惊喜。',bento2_title:'专属光纤网络',bento2_desc:'所有房源均提供高速互联网，远程办公或流媒体均完美适用。',bento3_title:'24小时安保',bento3_desc:'门控小区，全天候安保人员及闭路电视覆盖。',bento4_title:'无缝预订与支付',bento4_desc:'通过Paystack在线安全预订付款，即时确认，付款成功即锁定房源，无需来回沟通。',bento5_title:'设施齐全',bento5_desc:'每间厨房均配备电器、厨具及生活必需品。',bento6_title:'24/7供电',bento6_desc:'不间断供电保障。住宿期间用电稳定，无停电困扰，无需发电机。',
@@ -7696,7 +7196,7 @@ const LANGS = {
 
   yo:{name:'Yorùbá',flag:'🇳🇬',dir:'ltr',
     nav_apartments:'Àwọn Yàrá',nav_explore:'Ṣàwárí',nav_gallery:'Ìwòràn',nav_lagos:'Èkó',nav_reviews:'Àwọn Ìtàn',nav_book:'Ṣe Ìpèsè',
-    hero_eyebrow:'Asaba, Ìpínlẹ̀ Delta — Nàìjíríà',hero_title:'Àdírẹ́sì Tó Dára Jù<br><em>Lọ ní Asaba</em>',hero_sub:'Ṣàwárí ìga ìgbé ayé ìjọba ní Asaba. Àwọn yàrá tí wọn ṣe pẹlẹpẹlẹ tí gbogbo àpèjúwe sọ̀rọ̀ nípa ìpéye àti gbogbo ìgbé abẹ rẹ ní ìmọ̀lára àjọyọ.',hero_cta1:'Wo Àwọn Yàrá',hero_cta2:'WhatsApp',hero_stat_residences:'Àwọn Yàrá',hero_stat_rating:'Ìmọ̀lára Àlejò',hero_stat_support:'Ìrànlọwọ',hero_stat_verified:'Tí Wọn Fìdí Rẹ Múlẹ̀',hero_scroll:'Yí',
+    hero_eyebrow:'Asaba, Ìpínlẹ̀ Delta — Nàìjíríà',hero_title:'Ilé Mẹrin<br><em>...</em><br>Fun O Láti Yàn',hero_sub:'Ṣàwárí ìga ìgbé ayé ìjọba ní Asaba. Àwọn yàrá tí wọn ṣe pẹlẹpẹlẹ tí gbogbo àpèjúwe sọ̀rọ̀ nípa ìpéye àti gbogbo ìgbé abẹ rẹ ní ìmọ̀lára àjọyọ.',hero_cta1:'Wo Àwọn Yàrá',hero_cta2:'WhatsApp',hero_stat_residences:'Àwọn Yàrá',hero_stat_rating:'Ìmọ̀lára Àlejò',hero_stat_support:'Ìrànlọwọ',hero_stat_verified:'Tí Wọn Fìdí Rẹ Múlẹ̀',hero_scroll:'Yí',
     sec_residences_eyebrow:'Àwọn Yàrá Wa',sec_residences_title:'Àwọn Yàrá Tí Wọn Ṣe<br><em>Fún Àlejò Pàtàkì</em>',sec_residences_lead:'Yàrá kọọkan ni a pèsè àti ṣetọju ní ìwọn tó ju ohun tí a retí lọ.',
     sec_why_eyebrow:'Ìrírí Accent',sec_why_title:'Ìdí Tí Àwọn Àlejò Ń<br><em>Padà Wá</em>',sec_why_lead:'A kì í máa yá àwọn yàrá nìkan. A ṣẹ̀dá àwọn ìrírí tí àwọn àlejò máa ń rántí lẹ́yìn ìkúrò wọn.',
     bento1_title:'Àwọn Ohun Ìní Tí Wọn Fìdí Rẹ Múlẹ̀',bento1_desc:'A ṣàyẹ̀wò gbogbo yàrá fún ara wọn ṣáájú ìkéde. Kò sí ohun àlàyé. Rárá.',bento2_title:'Ìnáwọ Fáìbà',bento2_desc:'Ìntánẹ́ẹ̀tì tó yára ní gbogbo àwọn yàrá — dára fún iṣẹ́ jìnnà tàbí sísọ fídíò.',bento3_title:'Ààbò Wákàtí 24/7',bento3_desc:'Àdúgbò tí wọn tì pẹ̀lú àwọn alábọ́dé àti kámẹ́rà ní gbogbo igba.',bento4_title:'Ìpèsè Àti Ìsanwó Tó Rọrùn',bento4_desc:'Ṣe ìpèsè àti sanwó lórí íntánẹ́ẹ̀tì. Ìfọkànbalẹ̀ lẹ́sẹ̀kẹsẹ̀. Yàrá rẹ ti yàn ní ìbẹ̀rẹ̀ ìsanwó.',bento5_title:'Tí Wọn Pèsè Kíkún',bento5_desc:'Gbogbo ibi ìgbé ayé ni àwọn ẹ̀rọ, àwọn ohun abáṣọ àti àwọn nǹkan pàtàkì.',bento6_title:'Mọ́nà 24/7',bento6_desc:'Ìtánán aláìdáwọ́dúró ni a ṣèlérí. Ìmọ́lẹ̀ tó dúró ní àkókò ìgbé ayé rẹ — kò sí ìdáwọ́dúró, kò sí ẹ̀rọ ìtánán.',
@@ -7744,7 +7244,7 @@ const LANGS = {
 
   ig:{name:'Igbo',flag:'🇳🇬',dir:'ltr',
     nav_apartments:'Ụlọ',nav_explore:'Chọpụta',nav_gallery:'Onyonyo',nav_lagos:'Lagos',nav_reviews:'Nkwupụta',nav_book:'Dee aha',
-    hero_eyebrow:'Asaba, Ógbè Delta — Naịjirịa',hero_title:'Adreesị Kasị Mma<br><em>N\'Asaba</em>',hero_sub:'Nwee ahụmịhe nke ọha mma na Asaba. Ụlọ ndị e ji akọ emeghe nke ọma ebe nchoputa ọ bụla na-ekwu maka ihe ọma na ọ bụla oge obibi dị ka mmemme.',hero_cta1:'Lee ụlọ',hero_cta2:'WhatsApp',hero_stat_residences:'Ụlọ',hero_stat_rating:'Ọkwa Ọbịa',hero_stat_support:'Enyemaka',hero_stat_verified:'Akwadoro',hero_scroll:'Mee Scroll',
+    hero_eyebrow:'Asaba, Ógbè Delta — Naịjirịa',hero_title:'Ụlọ Anọ<br><em>...</em><br>Nke Gị Ịhọrọ',hero_sub:'Nwee ahụmịhe nke ọha mma na Asaba. Ụlọ ndị e ji akọ emeghe nke ọma ebe nchoputa ọ bụla na-ekwu maka ihe ọma na ọ bụla oge obibi dị ka mmemme.',hero_cta1:'Lee ụlọ',hero_cta2:'WhatsApp',hero_stat_residences:'Ụlọ',hero_stat_rating:'Ọkwa Ọbịa',hero_stat_support:'Enyemaka',hero_stat_verified:'Akwadoro',hero_scroll:'Mee Scroll',
     sec_residences_eyebrow:'Ụlọ Anyị',sec_residences_title:'E Ji Aka Emeghe Maka<br><em>Ọbịa Pụrụ Iche</em>',sec_residences_lead:'A na-edozi ụlọ ọ bụla n\'onwe ya ma na-elekọta ya n\'ọkwa na-arị elu karịa atụmanya mgbe niile.',
     sec_why_eyebrow:'Ọrụ Accent',sec_why_title:'Ihe Mere Ndị Ọbịa<br><em>Na-Lọghachi</em>',sec_why_lead:'Anyị anaghị ya ụlọ naanị. Anyị na-emepụta ahụmịhe ndị ọbịa na-echeta ogologo oge ka ha hapụ.',
     bento1_title:'Ụlọ Akwadoro',bento1_desc:'E nyochaara ụlọ ọ bụla n\'onwe ya tupu itinye ya. Enweghị ihe ọ bụla ama ama. Mgbe ọ bụla.',bento2_title:'Fibre Ọsọ Ọsọ',bento2_desc:'Intaneti ọsọ n\'ụlọ niile — mma maka ọrụ ọ dị anya ma ọ bụ igosipụta ihe.',bento3_title:'Nchekwa Awa 24/7',bento3_desc:'Ogige nwere ọnọdụ nche mgbe niile na CCTV.',bento4_title:'Ndede Aha na Ịkwụ Ụgwọ Dị Mfe',bento4_desc:'Dee aha ma kwụọ ụgwọ n\'ụzọ dị mma site na Paystack. Nkwenye ozugbo. Ụlọ gị na-achekwa ozugbo ka akwụ ụgwọ.',bento5_title:'E Ji Ihe Niile Chere',bento5_desc:'Kitchen ọ bụla nwere ngwaọrụ, ihe esi nri na ihe ndị dị mkpa.',bento6_title:'Ọkụ 24/7',bento6_desc:'Nkwụ ọkụ na-adịghị akwụsị nke e kwere nkwa. Ọkụ kwụ ọtọ n\'oge obibi gị — enweghị mkpọchi, enweghị jenereeta.',
@@ -7792,7 +7292,7 @@ const LANGS = {
 
   ha:{name:'Hausa',flag:'🇳🇬',dir:'ltr',
     nav_apartments:'Gidaje',nav_explore:'Bincika',nav_gallery:'Hotuna',nav_lagos:'Lagos',nav_reviews:"Ra'ayoyi",nav_book:'Yi Ajiya',
-    hero_eyebrow:'Asaba, Jihar Delta — Najeriya',hero_title:'Mafi Kyawun<br><em>Adireshi</em><br>a Asaba',hero_sub:'Gwada ƙoli na rayuwa mai alfarma a Asaba. Gidaje da aka tsara da kyau inda kowane ƙawance ke nuna tsari da kowane zamani ya ji kamar biki.',hero_cta1:'Duba Gidajen',hero_cta2:'WhatsApp',hero_stat_residences:'Gidaje',hero_stat_rating:'Ƙimar Baƙo',hero_stat_support:'Taimako',hero_stat_verified:'An Tabbatar',hero_scroll:'Naƙalce',
+    hero_eyebrow:'Asaba, Jihar Delta — Najeriya',hero_title:'Gidaje Hudu<br><em>...</em><br>Naka Ne Ka Zaba',hero_sub:'Gwada ƙoli na rayuwa mai alfarma a Asaba. Gidaje da aka tsara da kyau inda kowane ƙawance ke nuna tsari da kowane zamani ya ji kamar biki.',hero_cta1:'Duba Gidajen',hero_cta2:'WhatsApp',hero_stat_residences:'Gidaje',hero_stat_rating:'Ƙimar Baƙo',hero_stat_support:'Taimako',hero_stat_verified:'An Tabbatar',hero_scroll:'Naƙalce',
     sec_residences_eyebrow:'Gidajenmu',sec_residences_title:'Aka Tsara Don<br><em>Baƙo Na Musamman</em>',sec_residences_lead:'Ana tsara kowane gida da shi kaɗai kuma ana kiyaye shi da ma\'aunin da ke wuce tsammanin koyaushe.',
     sec_why_eyebrow:'Kwarewar Accent',sec_why_title:'Dalilin Da Ya Sa Baƙi<br><em>Ke Dawowa</em>',sec_why_lead:'Mu ba mu haya gidaje kawai ba. Muna ƙirƙira abubuwan da baƙi ke tuna da su tsawon lokaci bayan fita.',
     bento1_title:'Kaddarorin Da Aka Tabbatar',bento1_desc:'Ana duba kowane gida da kansa kafin a listra. Babu mamaki. Har abada.',bento2_title:'Fibre Na Musamman',bento2_desc:'Intanet mai sauri a duk gidaje — daidai don aiki nesa ko streaming.',bento3_title:'Tsaro 24/7',bento3_desc:'Gida mai shinge tare da ma\'aikatan tsaro da kwamarori koyaushe.',bento4_title:'Ajiya Da Biyan Kuɗi Mai Sauƙi',bento4_desc:'Yi ajiya kuma biya lafiya kan layi ta Paystack. Tabbaci nan da nan. Gidanka an keɓe daga lokacin da aka biya.',bento5_title:'An Tanadi Kayan Ciki Duka',bento5_desc:"Kowane dafawar kayan aiki, kayan girki da abubuwan da ake bukata.",bento6_title:'Haske 24/7',bento6_desc:'Wutar lantarki ba tare da tsayawa ba an ba da tabbaci. Haske na dindindin a lokacin zaman ka — babu katse, babu janareta.',
@@ -7944,9 +7444,6 @@ initLangBanner();
   </button>
   <button class="mob-item" id="mni3" onclick="document.getElementById('apartments').scrollIntoView({behavior:'smooth'});setMobNav(2)">
     <span class="mob-icon"><i class="fa-solid fa-building"></i></span><span>Stays</span>
-  </button>
-  <button class="mob-item" id="mni4" onclick="document.getElementById('contact').scrollIntoView({behavior:'smooth'});setMobNav(3)">
-    <span class="mob-icon"><i class="fa-solid fa-comment-dots"></i></span><span>Contact</span>
   </button>
 </nav>
 

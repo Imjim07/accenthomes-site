@@ -567,6 +567,7 @@ exports.createBooking = functions.runWith({ secrets: [paystackSecret] }).https.o
     guestName:        b.guestName,
     guestEmail:       b.guestEmail,
     guestEmail_canon: b.guestEmail.toLowerCase(),
+    guestPhone:       b.guestPhone || '',
     paystackRef:      b.paystackRef,
     linkedUid:        null,
     status:           'confirmed',
